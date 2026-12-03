@@ -45,8 +45,15 @@ function exactCallback(value: string): string | null {
   }
 }
 
+export type OidcClientEnv = Readonly<{
+  OIDC_ENABLED?: string;
+  OIDC_ISSUER?: string;
+  OIDC_CLIENT_ID?: string;
+  OIDC_REDIRECT_URI?: string;
+}>;
+
 export function readOidcClientConfig(
-  env: NodeJS.ProcessEnv = process.env,
+  env: OidcClientEnv = process.env,
 ): OidcClientConfigResult {
   if (!isTruthy(env.OIDC_ENABLED)) return { enabled: false, reason: "disabled" };
 
