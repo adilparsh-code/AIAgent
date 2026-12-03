@@ -267,6 +267,8 @@ model User {
   updatedAt    DateTime   @updatedAt
 
   sessions              Session[]
+  federatedIdentities   FederatedIdentity[]
+  federatedPreAuths     FederatedPreAuth[]
   totpSecret            TotpSecret?
   totpRecoveryCodes     TotpRecoveryCode[]
   opportunities         Opportunity[]
@@ -1016,4 +1018,49 @@ model DiscoveryCandidate {
   @@index([handoffStatus])
   @@index([opportunityId])
   @@index([researchRunId])
+}
+
+// SSO-1B — immutable OIDC issuer+subject mapping to a local account.
+model FederatedIdentity {
+  id                  String    @id @default(cuid())
+  issuer              String
+  subject             String
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailAtLink         String?
+  linkedAt            DateTime  @default(now())
+  lastAuthenticatedAt DateTime?
+  disabledAt          DateTime?
+
+  @@unique([issuer, subject])
+  @@index([userId])
+}
+
+// Durable OIDC state; state/nonce are hashed, PKCE verifier is encrypted with
+// a server-only AEAD key. The model intentionally carries no raw token fields.
+model OidcLoginTransaction {
+  id                     String    @id @default(cuid())
+  stateHash              String    @unique
+  nonceHash              String
+  pkceVerifierCiphertext String
+  issuer                 String
+  redirectUri            String
+  expiresAt              DateTime
+  consumedAt             DateTime?
+  createdAt              DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+// Durable one-time gate before a federated user's local TOTP challenge.
+model FederatedPreAuth {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, expiresAt])
 }
