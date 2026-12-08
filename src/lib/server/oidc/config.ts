@@ -52,8 +52,17 @@ export type OidcClientEnv = Readonly<{
   OIDC_REDIRECT_URI?: string;
 }>;
 
+function processOidcClientEnv(): OidcClientEnv {
+  return {
+    OIDC_ENABLED: process.env.OIDC_ENABLED,
+    OIDC_ISSUER: process.env.OIDC_ISSUER,
+    OIDC_CLIENT_ID: process.env.OIDC_CLIENT_ID,
+    OIDC_REDIRECT_URI: process.env.OIDC_REDIRECT_URI,
+  };
+}
+
 export function readOidcClientConfig(
-  env: OidcClientEnv = process.env,
+  env: OidcClientEnv = processOidcClientEnv(),
 ): OidcClientConfigResult {
   if (!isTruthy(env.OIDC_ENABLED)) return { enabled: false, reason: "disabled" };
 
