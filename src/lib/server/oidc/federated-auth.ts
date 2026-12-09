@@ -25,11 +25,12 @@ export class FederatedAuthError extends Error {
 export async function createOidcLoginTransaction(input: {
   issuer: string;
   redirectUri: string;
-}): Promise<{ state: string; nonce: string; codeVerifier: string; expiresAt: Date }> {
+}): Promise<{ state: string; nonce: string; codeChallenge: string; expiresAt: Date }> {
   if (!input.issuer || !input.redirectUri) throw new FederatedAuthError("Invalid OIDC transaction configuration");
   const state = opaqueToken();
   const nonce = opaqueToken();
   const codeVerifier = opaqueToken() + opaqueToken();
+  const codeChallenge = createHash("sha256").update(codeVerifier, "ascii").digest("base64url");
   const expiresAt = new Date(Date.now() + TRANSACTION_TTL_MS);
 
   await getPrisma().oidcLoginTransaction.create({
@@ -42,7 +43,7 @@ export async function createOidcLoginTransaction(input: {
       expiresAt,
     },
   });
-  return { state, nonce, codeVerifier, expiresAt };
+  return { state, nonce, codeChallenge, expiresAt };
 }
 
 /**
