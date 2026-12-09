@@ -8,8 +8,9 @@ import { createOidcLoginTransaction } from "@/lib/server/oidc/federated-auth";
  * POST /api/auth/oidc/transaction
  *
  * Creates server-side state/nonce/PKCE material for the configured relying
- * party. Federation remains disabled by default. The returned values are
- * only transaction inputs; no provider redirect or token exchange occurs
+ * party. Only the S256 challenge is returned; the verifier stays encrypted
+ * server-side and is never exposed to the browser. Federation remains
+ * disabled by default. No provider redirect or token exchange occurs
  * until discovery, signature/JWKS, audience, nonce and callback validation
  * are implemented.
  */
@@ -28,7 +29,8 @@ export async function POST() {
     return NextResponse.json({
       state: transaction.state,
       nonce: transaction.nonce,
-      codeVerifier: transaction.codeVerifier,
+      codeChallenge: transaction.codeChallenge,
+      codeChallengeMethod: "S256",
       expiresAt: transaction.expiresAt.toISOString(),
     }, {
       headers: { "Cache-Control": "no-store" },
