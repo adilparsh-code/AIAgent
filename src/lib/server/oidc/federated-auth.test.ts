@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -55,7 +56,11 @@ describe("durable federated auth primitives", () => {
     expect(result.nonce).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(stored.stateHash).not.toBe(result.state);
     expect(stored.nonceHash).not.toBe(result.nonce);
-    expect(stored.pkceVerifierCiphertext).toBe(`enc:${result.codeVerifier}`);
+    const verifier = mocks.encryptSecret.mock.calls[0]?.[0];
+    expect(typeof verifier).toBe("string");
+    expect(result.codeChallenge).toBe(createHash("sha256").update(verifier, "ascii").digest("base64url"));
+    expect(result).not.toHaveProperty("codeVerifier");
+    expect(stored.pkceVerifierCiphertext).toBe(`enc:${verifier}`);
     expect(stored).not.toHaveProperty("codeVerifier");
     expect(result.expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
