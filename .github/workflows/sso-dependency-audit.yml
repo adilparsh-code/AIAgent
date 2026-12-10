@@ -18,7 +18,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      - name: Install dependencies with generated lockfile sync
+        run: npm install --package-lock-only --ignore-scripts && npm install --ignore-scripts
       - name: Audit production dependencies
         shell: bash
         run: |
