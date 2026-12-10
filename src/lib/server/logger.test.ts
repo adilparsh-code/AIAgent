@@ -30,7 +30,7 @@ let logSpies: Array<ReturnType<typeof vi.spyOn>>;
 /** Captured log output across console.log/warn/error. */
 function capturedLogs(): string {
   return logSpies
-    .flatMap((spy) => spy.mock.calls.map((call) => String(call[0])))
+    .flatMap((spy) => spy.mock.calls.map((call: unknown[]) => String(call[0])))
     .join("\n");
 }
 
