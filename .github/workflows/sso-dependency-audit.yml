@@ -17,10 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - name: Install dependencies with generated lockfile sync
-        run: npm install --package-lock-only --ignore-scripts && npm install --ignore-scripts
-      - name: Audit production dependencies
+      - name: Audit production dependency graph from manifests
         shell: bash
         run: |
           set +e
