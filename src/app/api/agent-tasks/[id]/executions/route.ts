@@ -5,27 +5,19 @@ import { handleAgentTaskExecutionRequest } from "@/lib/server/agent-execution-en
 import { isAgentExecutionStatus } from "@/lib/execution-contract";
 
 /**
- * Phase 9A — execute an AgentTask through the provider-independent
- * orchestrator. The body may select mode "DRY_RUN" (validation-only
- * simulation); anything else runs LIVE. Ownership is resolved server-side
- * from the session — never from the body.
- *
- * HIGH-5: the request handling lives in `handleAgentTaskExecutionRequest` so
- * this route and the legacy `/execute` route enforce identical validation,
- * capability checks, execution limits, audit persistence and idempotency.
+ * Execute an AgentTask through the provider-independent orchestrator.
+ * Ownership and permissions remain resolved from the local session/database.
  */
-export async function POST(request: Request, context: { params: { id: string } }) {
-  return handleAgentTaskExecutionRequest(request, context.params?.id);
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  return handleAgentTaskExecutionRequest(request, id);
 }
 
-/**
- * Phase 9A — list persisted executions for one task (owner-scoped). The
- * optional `status` query filter must be a valid execution status.
- */
-export async function GET(request: Request, context: { params: { id: string } }) {
+/** List persisted executions for one task (owner-scoped). */
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await context.params;
     const user = await requireUser();
-    const { id } = context.params;
     if (typeof id !== "string" || id.length === 0 || id.length > 64) {
       return NextResponse.json({ error: "Invalid task id" }, { status: 400 });
     }
@@ -40,9 +32,7 @@ export async function GET(request: Request, context: { params: { id: string } })
     const { listExecutionsForTask, getExecutionById } = await import("@/lib/server/execution-repository");
     const { getAgentTask } = await import("@/lib/server/agent-task-repository");
     const task = await getAgentTask(id, user.id);
-    if (!task) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
+    if (!task) return NextResponse.json({ error: "Not found" }, { status: 404 });
     const executions = await listExecutionsForTask(id, user.id, limit);
     const filtered = statusParam ? executions.filter((row) => row.status === statusParam) : executions;
     return NextResponse.json({
