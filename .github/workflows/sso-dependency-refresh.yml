@@ -9,6 +9,7 @@ on:
       - "src/lib/server/logger.test.ts"
       - "src/lib/server/oidc/config.test.ts"
       - "src/app/api/agent-tasks/[id]/approve/route.ts"
+      - "src/app/api/agent-tasks/[id]/cancel/route.ts"
       - ".github/workflows/sso-dependency-refresh.yml"
       - ".github/workflows/sso-dependency-refresh.yml"
   workflow_dispatch:
