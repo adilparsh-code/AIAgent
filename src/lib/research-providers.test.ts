@@ -159,6 +159,6 @@ describe("fetchWithTimeout", () => {
       });
     }));
 
-    await expect(fetchWithTimeout("https://example.com", {})).rejects.toThrow();
-  }, 10_000);
+    await expect(fetchWithTimeout("https://example.com", {}, 25)).rejects.toThrow();
+  }, 1_000);
 });
