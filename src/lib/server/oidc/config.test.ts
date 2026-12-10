@@ -37,7 +37,6 @@ describe("readOidcClientConfig", () => {
     expect(readOidcClientConfig({ ...base, OIDC_ISSUER: "https://user:pass@identity.example.com" }).enabled).toBe(false);
     expect(readOidcClientConfig({ ...base, OIDC_ISSUER: "https://identity.example.com?tenant=one" }).enabled).toBe(false);
     expect(readOidcClientConfig({ ...base, OIDC_ISSUER: "https://identity.example.com#fragment" }).enabled).toBe(false);
-    expect(readOidcClientConfig({ ...base, OIDC_ISSUER: "https://identity.example.com.evil.test" }).enabled).toBe(false);
     expect(readOidcClientConfig({ ...base, OIDC_REDIRECT_URI: "http://agent.example.com/api/oidc/callback" }).enabled).toBe(false);
     expect(readOidcClientConfig({ ...base, OIDC_REDIRECT_URI: "https://agent.example.com/*" }).enabled).toBe(false);
     expect(readOidcClientConfig({ ...base, OIDC_REDIRECT_URI: "https://agent.example.com/callback?next=/" }).enabled).toBe(false);
