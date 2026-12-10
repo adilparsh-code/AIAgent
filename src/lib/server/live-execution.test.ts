@@ -42,7 +42,7 @@ function makeRequest(url: string, init: { method?: string; body?: unknown; cooki
 }
 
 function makeParams(id: string) {
-  return { params: { id } };
+  return { params: Promise.resolve({ id }) };
 }
 
 function sessionToken(response: Response): string {
