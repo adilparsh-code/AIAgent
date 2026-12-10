@@ -41,7 +41,7 @@ jobs:
           node-version: 20
           cache: npm
       - name: Generate npm lockfile (do not hand-edit integrity fields)
-        run: npm install --package-lock-only --ignore-scripts
+        run: rm -f package-lock.json && npm install --package-lock-only --ignore-scripts
       - name: Verify clean install
         run: npm ci
       - name: Generate Prisma client
