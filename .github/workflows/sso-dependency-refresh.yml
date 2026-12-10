@@ -5,6 +5,7 @@ on:
     branches: [feat/sso-1b-client-foundation]
     paths:
       - "package.json"
+      - "src/app/api/auth/oidc/totp/route.test.ts"
       - ".github/workflows/sso-dependency-refresh.yml"
   workflow_dispatch:
 
