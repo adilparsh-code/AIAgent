@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Resolve current dependency graph from package manifest
+        run: npm install --package-lock-only --ignore-scripts
       - name: Audit production dependency graph
         shell: bash
         run: |
