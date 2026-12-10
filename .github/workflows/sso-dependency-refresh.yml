@@ -7,6 +7,7 @@ on:
       - "package.json"
       - "src/app/api/auth/oidc/totp/route.test.ts"
       - "src/lib/server/logger.test.ts"
+      - "src/lib/server/oidc/config.test.ts"
       - ".github/workflows/sso-dependency-refresh.yml"
       - ".github/workflows/sso-dependency-refresh.yml"
   workflow_dispatch:
