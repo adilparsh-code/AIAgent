@@ -44,3 +44,12 @@ Client design PR: #29 (draft, CI green; not reviewed/merged)
 
 ## Out of scope
 No change to local login, local TOTP, existing session cookie semantics, role/tenant authorization, production env, secrets, live DB, or deployment. No PR merge and no enablement until security review and operator approval.
+
+
+## Security dependency remediation — Dec 10, 2026
+
+- Next.js 14.2.5 is below the patched 14.x release 14.2.35 for the December 2025 React Server Components follow-up. The 14.x line is no longer receiving security fixes; release-one remediation must move to a supported line rather than stop at 14.2.35.
+- Prepared a compatibility-gated move to Next.js 15.5.29 and matching eslint-config-next 15.5.29. This is a package manifest target only until an npm-generated lockfile and full CI confirm compatibility.
+- Do not manually edit package-lock integrity or resolved tarball fields. An exact npm-generated lockfile is required.
+- Dependency audit workflow collects production/full npm audit JSON as workflow artifacts. It does not yet establish that all findings are fixed; CI artifact and per-advisory analysis are required.
+- SSO remains default-off. No callback or provider protocol enablement in this phase.
