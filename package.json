@@ -41,10 +41,15 @@
     "tailwindcss": "^3.4.4",
     "tsx": "^4.16.0",
     "typescript": "^5.5.3",
-    "vitest": "^2.0.5"
+    "vitest": "4.1.12"
   },
   "prisma": {
     "schema": "prisma/schema.prisma",
     "seed": "tsx prisma/seed.ts"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "postcss": "^8.5.28",
+    "source-map-js": "^1.2.2"
   }
 }
