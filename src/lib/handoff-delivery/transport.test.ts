@@ -215,6 +215,23 @@ describe("handoff delivery transport — timeout, bounded retry and failure sema
     if (result.status === "FAILED") expect(result.error.code).toBe("RATE_LIMITED");
   });
 
+  it("treats HTTP 409 as a terminal receiver verdict and does not retry", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(409, '{"handoff":"REVIEW_REQUIRED"}'));
+    const result = await deliverHandoffEnvelope(envelope, configured, {
+      fetchImpl: fetchImpl as never,
+      sleep: async () => undefined,
+    }, "SAAS");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ status: "REJECTED", attempts: 1 });
+    if (result.status === "REJECTED") expect(result.error.code).toBe("RECEIVER_REJECTED");
+  });
+
+  it("keeps HTTP 429 retryable as rate limiting", () => {
+    const error = classifyDeliveryResponse(429, "rate limited");
+    expect(error.code).toBe("RATE_LIMITED");
+    expect(isRetryableDeliveryError(error.code)).toBe(true);
+  });
+
   it("classifies a receiver that rejects the contract version as UNSUPPORTED_VERSION", async () => {
     const result = await deliverHandoffEnvelope(
       envelope,
