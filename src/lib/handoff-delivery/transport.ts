@@ -114,6 +114,7 @@ export type HandoffDeliveryErrorCode =
   | "UNSUPPORTED_VERSION"
   | "INVALID_PAYLOAD"
   | "RATE_LIMITED"
+  | "RECEIVER_REJECTED"
   | "RECEIVER_UNAVAILABLE"
   | "TIMEOUT"
   | "NETWORK_ERROR";
@@ -176,10 +177,17 @@ export function classifyDeliveryResponse(status: number, bodyText: string): Hand
       status,
     };
   }
-  if (status === 409 || status === 429) {
+  if (status === 429) {
     return {
       code: "RATE_LIMITED",
       message: `AI Income Lab asked AIAgent to back off (HTTP ${status}).`,
+      status,
+    };
+  }
+  if (status === 409) {
+    return {
+      code: "RECEIVER_REJECTED",
+      message: `AI Income Lab returned a terminal handoff conflict or safety verdict (HTTP ${status}); automatic retry is disabled.`,
       status,
     };
   }
