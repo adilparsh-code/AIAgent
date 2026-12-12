@@ -15,6 +15,7 @@ on:
       - "src/app/api/agents/[id]/runs/route.ts"
       - "src/lib/server/live-execution.test.ts"
       - "src/app/api/integrations/[id]/test-execution/route.ts"
+      - "src/lib/server/auth-multitenancy.test.ts"
       - "src/lib/server/execution-foundation.test.ts"
       - "src/app/api/agent-tasks/execution-route-parity.test.ts"
       - "src/app/api/agent-tasks/[id]/reject/route.ts"
