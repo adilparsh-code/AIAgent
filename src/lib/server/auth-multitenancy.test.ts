@@ -62,7 +62,7 @@ function extractSessionToken(response: Response): string | null {
 }
 
 function makeParams(id: string) {
-  return { params: { id } };
+  return { params: Promise.resolve({ id }) };
 }
 
 describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQL)", () => {
