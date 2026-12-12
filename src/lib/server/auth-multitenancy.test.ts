@@ -178,7 +178,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
     const { GET: agentRunsNoAuth } = await import("@/app/api/agents/[id]/runs/route");
     const agent401 = await agentRunsNoAuth(
       makeRequest("http://localhost/api/agents/agent-1/runs"),
-      makeParams("agent-1"),
+      makeAsyncParams("agent-1"),
     );
     expect(agent401.status).toBe(401);
 
@@ -513,13 +513,13 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
       const { GET: agentRunsGet } = await import("@/app/api/agents/[id]/runs/route");
       const runsA = await agentRunsGet(
         makeRequest(`http://localhost/api/agents/${agent.id}/runs`, { cookies: userACookie }),
-        makeParams(agent.id),
+        makeAsyncParams(agent.id),
       );
       const runsAJson = (await runsA.json()) as { runs: { task: string }[] };
       expect(runsAJson.runs.every((run) => run.task !== "B's private run")).toBe(true);
       const runsB = await agentRunsGet(
         makeRequest(`http://localhost/api/agents/${agent.id}/runs`, { cookies: userBCookie }),
-        makeParams(agent.id),
+        makeAsyncParams(agent.id),
       );
       const runsBJson = (await runsB.json()) as { runs: { task: string }[] };
       expect(runsBJson.runs.some((run) => run.task === "B's private run")).toBe(true);
