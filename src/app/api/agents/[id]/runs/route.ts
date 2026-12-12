@@ -63,7 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       ? body.errors.filter((item): item is string => typeof item === "string").slice(0, 20)
       : [];
 
-    const agent = await agentRepository.getById(params.id);
+    const agent = await agentRepository.getById(id);
     if (!agent) {
       return NextResponse.json({ error: "Agent not found" }, { status: 404 });
     }
