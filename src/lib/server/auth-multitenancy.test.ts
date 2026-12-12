@@ -62,6 +62,10 @@ function extractSessionToken(response: Response): string | null {
 }
 
 function makeParams(id: string) {
+  return { params: { id } };
+}
+
+function makeAsyncParams(id: string) {
   return { params: Promise.resolve({ id }) };
 }
 
