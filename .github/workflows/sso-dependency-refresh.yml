@@ -11,6 +11,7 @@ on:
       - "src/app/api/agent-tasks/[id]/approve/route.ts"
       - "src/app/api/agent-tasks/[id]/cancel/route.ts"
       - "src/app/api/agent-tasks/[id]/route.ts"
+      - "src/app/api/agents/[id]/route.ts"
       - "src/lib/server/live-execution.test.ts"
       - "src/app/api/integrations/[id]/test-execution/route.ts"
       - "src/lib/server/execution-foundation.test.ts"
