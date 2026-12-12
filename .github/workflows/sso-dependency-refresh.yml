@@ -1,0 +1,85 @@
+name: SSO Dependency Refresh and Verification (AIAgent)
+
+on:
+  push:
+    branches: [feat/sso-1b-client-foundation]
+    paths:
+      - "package.json"
+      - "src/app/api/auth/oidc/totp/route.test.ts"
+      - "src/lib/server/logger.test.ts"
+      - "src/lib/server/oidc/config.test.ts"
+      - "src/app/api/agent-tasks/[id]/approve/route.ts"
+      - "src/app/api/agent-tasks/[id]/cancel/route.ts"
+      - "src/app/api/agent-tasks/[id]/route.ts"
+      - "src/app/api/agents/[id]/route.ts"
+      - "src/app/api/agents/[id]/runs/route.ts"
+      - "src/lib/server/live-execution.test.ts"
+      - "src/app/api/integrations/[id]/test-execution/route.ts"
+      - "src/lib/server/auth-multitenancy.test.ts"
+      - "src/lib/server/execution-foundation.test.ts"
+      - "src/app/api/agent-tasks/execution-route-parity.test.ts"
+      - "src/app/api/agent-tasks/[id]/reject/route.ts"
+      - "src/app/api/agent-tasks/[id]/executions/route.ts"
+      - "src/app/api/agent-tasks/[id]/execute/route.ts"
+      - ".github/workflows/sso-dependency-refresh.yml"
+      - ".github/workflows/sso-dependency-refresh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ai_income_lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ai_income_lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/sso-1b-client-foundation
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Generate npm lockfile (do not hand-edit integrity fields)
+        run: rm -f package-lock.json && npm install --package-lock-only --ignore-scripts
+      - name: Verify clean install
+        run: npm ci
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: Apply migrations to ephemeral CI database only
+        run: npx prisma migrate deploy
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Unit and integration tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Commit npm-generated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json is already current"
+            exit 0
+          fi
+          git commit -m "chore(deps): commit npm-generated lockfile"
+          git push origin HEAD:feat/sso-1b-client-foundation
