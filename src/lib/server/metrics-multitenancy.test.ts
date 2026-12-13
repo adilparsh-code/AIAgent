@@ -34,7 +34,7 @@ function makeRequest(url: string, init: { method?: string; body?: unknown; cooki
   });
 }
 
-function makeAsyncParams(id: string) {
+function makeParams(id: string) {
   return { params: { id } };
 }
 
