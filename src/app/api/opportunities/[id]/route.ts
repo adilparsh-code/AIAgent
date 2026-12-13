@@ -11,10 +11,11 @@ import type { Opportunity } from "@/lib/types";
  * row) so cross-tenant probing learns nothing. Unowned legacy/sample rows are
  * not exposed to normal users either.
  */
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const { searchParams } = new URL(request.url);
     if (searchParams.get("meta") === "1") {
       const owned = await opportunityRepository.getById(id, user.id);
@@ -31,10 +32,11 @@ export async function GET(request: Request, { params }: { params: { id: string }
   }
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const updates = (await request.json()) as Partial<Opportunity>;
     const updated = await opportunityRepository.updateForOwner(id, user.id, updates);
     if (!updated) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
@@ -44,10 +46,11 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const deleted = await opportunityRepository.deleteForOwner(id, user.id);
     if (!deleted) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
     return NextResponse.json({ ok: true });
