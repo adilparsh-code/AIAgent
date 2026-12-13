@@ -19,7 +19,7 @@ function safeId(value: string): string {
  * The rerank covers the owner's whole opportunity set so cross-opportunity
  * ranks stay consistent; the response is filtered to the requested id.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
     const raw = await request.text();
@@ -37,7 +37,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
       }
     }
 
-    const id = safeId(params.id);
+    const { id: rawId } = await params;
+    const id = safeId(rawId);
     const owned = await getPrisma().opportunity.findFirst({
       where: { id, ownerId: user.id },
       select: { id: true },
