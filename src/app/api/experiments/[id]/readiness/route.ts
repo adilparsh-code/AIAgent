@@ -58,7 +58,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       severity: result.readiness.ready ? "INFO" : "WARNING",
       dataClass: result.design.ok ? result.design.design.dataClass : "UNKNOWN",
     });
-    return NextResponse.json({ experimentId: safeId(params.id), ...result });
+    return NextResponse.json({ experimentId: safeId(id), ...result });
   } catch (error) {
     return apiError(error, "Failed to check experiment readiness");
   }
