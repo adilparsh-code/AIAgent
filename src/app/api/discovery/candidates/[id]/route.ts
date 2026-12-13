@@ -5,10 +5,11 @@ import { safeId } from "@/lib/discovery-input";
 import { discoveryRepository } from "@/lib/server/repositories/discovery";
 import { requireUser } from "@/lib/server/authz";
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     if (!id) {
       return NextResponse.json({ error: "id is required" }, { status: 400 });
     }
