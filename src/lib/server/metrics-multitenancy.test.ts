@@ -38,6 +38,10 @@ function makeParams(id: string) {
   return { params: { id } };
 }
 
+function makeAsyncParams(id: string) {
+  return { params: Promise.resolve({ id }) };
+}
+
 function extractSessionToken(response: Response): string | null {
   const anyResponse = response as unknown as { headers: Headers & { getSetCookie?: () => string[] } };
   const cookies = typeof anyResponse.headers.getSetCookie === "function"
@@ -309,7 +313,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
 
   it("evaluates from the time series with unchanged Phase 5 decision rules", async () => {
     const { GET: evaluatePreview } = await import("@/app/api/experiments/[id]/evaluate/route");
-    const preview = await evaluatePreview(makeRequest(`http://localhost/api/experiments/${userBExperimentId}/evaluate`, { cookies: userBCookie }), makeParams(userBExperimentId));
+    const preview = await evaluatePreview(makeRequest(`http://localhost/api/experiments/${userBExperimentId}/evaluate`, { cookies: userBCookie }), makeAsyncParams(userBExperimentId));
     expect(preview.status).toBe(200);
     const body = (await preview.json()) as {
       metricsSource: string;
@@ -353,7 +357,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
     // A cannot evaluate B's experiment.
     const evaluateA = await evaluatePreview(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/evaluate`, { cookies: userACookie }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(evaluateA.status).toBe(404);
 
