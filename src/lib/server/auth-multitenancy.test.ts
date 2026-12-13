@@ -166,7 +166,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
     expect(handoffNoAuth.status).toBe(401);
 
     const { GET: getExperiment } = await import("@/app/api/experiments/[id]/route");
-    const experimentNoAuth = await getExperiment(makeRequest("http://localhost/api/experiments/x"), makeParams("x"));
+    const experimentNoAuth = await getExperiment(makeRequest("http://localhost/api/experiments/x"), makeAsyncParams("x"));
     expect(experimentNoAuth.status).toBe(401);
 
     const { GET: researchNoAuth } = await import("@/app/api/research/route");
@@ -442,7 +442,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
     );
     const getExperimentA = await getExperiment(
       makeRequest(`http://localhost/api/experiments/${experiment.id}`, { cookies: userACookie }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(getExperimentA.status).toBe(404);
 
@@ -452,7 +452,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         cookies: userACookie,
         body: { notes: "User A was here" },
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(patchExperimentA.status).toBe(404);
 
@@ -461,7 +461,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         method: "DELETE",
         cookies: userACookie,
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(deleteExperimentA.status).toBe(404);
     expect(await prisma.experiment.findUnique({ where: { id: experiment.id } })).not.toBeNull();
