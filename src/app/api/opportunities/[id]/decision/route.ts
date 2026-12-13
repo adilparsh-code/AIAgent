@@ -12,10 +12,11 @@ import { getOpportunityDecision } from "@/lib/server/opportunity-decision-servic
  * - Sample opportunities never expose private decision data (404).
  * - Bounded database reads; no unbounded loads; no sample leakage.
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const decision = await getOpportunityDecision(id, user.id);
     if (!decision) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
     return NextResponse.json({
