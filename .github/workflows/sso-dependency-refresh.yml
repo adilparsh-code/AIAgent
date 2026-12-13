@@ -17,6 +17,7 @@ on:
       - "src/app/api/experiments/[id]/closed-loop/route.ts"
       - "src/app/api/experiments/[id]/evaluate/route.ts"
       - "src/app/api/experiments/[id]/feedback/ingest/route.ts"
+      - "src/app/api/experiments/[id]/feedback/route.ts"
       - "src/lib/server/metrics-multitenancy.test.ts"
       - "src/app/api/agents/[id]/route.ts"
       - "src/app/api/agents/[id]/runs/route.ts"
