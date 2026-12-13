@@ -64,10 +64,11 @@ async function resolveMetrics(experimentId: string, ownerId: string): Promise<Ti
   };
 }
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
-    const experiment = await experimentRepository.getById(safeId(params.id), user.id);
+    const experiment = await experimentRepository.getById(safeId(id), user.id);
     if (!experiment) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
     const resolved = await resolveMetrics(experiment.id, user.id);
     if (!resolved) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
@@ -86,10 +87,11 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   }
 }
 
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
-    const experiment = await experimentRepository.getById(safeId(params.id), user.id);
+    const experiment = await experimentRepository.getById(safeId(id), user.id);
     if (!experiment) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
     const resolved = await resolveMetrics(experiment.id, user.id);
     if (!resolved) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
