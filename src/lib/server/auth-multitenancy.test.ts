@@ -475,12 +475,12 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         cookies: userACookie,
         body: {},
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(evaluateA.status).toBe(404);
     const evaluatePreviewA = await evaluatePreview(
       makeRequest(`http://localhost/api/experiments/${experiment.id}/evaluate`, { cookies: userACookie }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(evaluatePreviewA.status).toBe(404);
 
@@ -491,7 +491,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         cookies: userBCookie,
         body: {},
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     // No metrics recorded → the honest INSUFFICIENT_DATA decision still
     // completes the lifecycle (Phase 5 semantics), with feedback persisted.
