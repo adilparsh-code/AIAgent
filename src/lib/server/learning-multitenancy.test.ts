@@ -215,7 +215,7 @@ describe.skipIf(!hasDb)("Phase 6C learning + re-ranking (real PostgreSQL)", () =
 
   it("feedback APIs return the contract for the owner", async () => {
     const { POST: buildFeedback, GET: getFeedback } = await import("@/app/api/experiments/[id]/feedback/route");
-    const built = await buildFeedback(makeRequest(`http://localhost/api/experiments/${userBExperiment}/feedback`, { method: "POST", cookies: userACookie }), makeParams(userBExperiment));
+    const built = await buildFeedback(makeRequest(`http://localhost/api/experiments/${userBExperiment}/feedback`, { method: "POST", cookies: userACookie }), makeAsyncParams(userBExperiment));
     void built;
     // (The 404 path for User A is covered in the authz test below.)
     const userBCookieRes = await prisma.session.findFirst({ where: { user: { name: "Learn User B" } }, select: { id: true } });
@@ -230,11 +230,11 @@ describe.skipIf(!hasDb)("Phase 6C learning + re-ranking (real PostgreSQL)", () =
 
     // A cannot read B's feedback or ranking.
     expect((await oppFeedback(makeRequest(`http://localhost/api/opportunities/${userBOpp}/feedback`, { cookies: userACookie }), makeParams(userBOpp))).status).toBe(404);
-    expect((await oppRanking(makeRequest(`http://localhost/api/opportunities/${userBOpp}/ranking`, { cookies: userACookie }), makeAsyncParams(userBOpp))).status).toBe(404);
+    expect((await oppRanking(makeRequest(`http://localhost/api/opportunities/${userBOpp}/ranking`, { cookies: userACookie }), makeParams(userBOpp))).status).toBe(404);
     // A cannot trigger a rerank on B's opportunity.
     expect((await oppRerank(makeRequest(`http://localhost/api/opportunities/${userBOpp}/rerank`, { method: "POST", cookies: userACookie, body: {} }), makeParams(userBOpp))).status).toBe(404);
     // A cannot build feedback for B's experiment.
-    expect((await buildFeedback(makeRequest(`http://localhost/api/experiments/${userBExperiment}/feedback`, { method: "POST", cookies: userACookie }), makeParams(userBExperiment))).status).toBe(404);
+    expect((await buildFeedback(makeRequest(`http://localhost/api/experiments/${userBExperiment}/feedback`, { method: "POST", cookies: userACookie }), makeAsyncParams(userBExperiment))).status).toBe(404);
     // Unauthenticated is rejected outright.
     expect((await oppRanking(makeRequest(`http://localhost/api/opportunities/${userBOpp}/ranking`), makeParams(userBOpp))).status).toBe(401);
 
