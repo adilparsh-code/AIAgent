@@ -130,11 +130,11 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
 
     const legacyResponse = await legacy(
       makeRequest("http://localhost/api/agent-tasks/x/execute", { method: "POST", body: { mode: "DRY_RUN" } }),
-      { params: { id: "x" } },
+      { params: Promise.resolve({ id: "x" }) },
     );
     const hardenedResponse = await hardened(
       makeRequest("http://localhost/api/agent-tasks/x/executions", { method: "POST", body: { mode: "DRY_RUN" } }),
-      { params: { id: "x" } },
+      { params: Promise.resolve({ id: "x" }) },
     );
 
     expect(legacyResponse.status).toBe(401);
@@ -150,11 +150,11 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
     const tooLong = "t".repeat(65);
     const legacyResponse = await legacy(
       makeRequest("http://localhost/api/agent-tasks/x/execute", { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: tooLong } },
+      { params: Promise.resolve({ id: tooLong }) },
     );
     const hardenedResponse = await hardened(
       makeRequest("http://localhost/api/agent-tasks/x/executions", { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: tooLong } },
+      { params: Promise.resolve({ id: tooLong }) },
     );
 
     expect(legacyResponse.status).toBe(400);
@@ -170,11 +170,11 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
 
     const legacyResponse = await legacy(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/execute`, { method: "POST", body: { mode: "EXFILTRATE" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
     const hardenedResponse = await hardened(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/executions`, { method: "POST", body: { mode: "EXFILTRATE" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
 
     expect(legacyResponse.status).toBe(400);
@@ -191,11 +191,11 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
     const big = JSON.stringify({ mode: "DRY_RUN", padding: "x".repeat(5_000) });
     const legacyResponse = await legacy(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/execute`, { method: "POST", rawBody: big, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
     const hardenedResponse = await hardened(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/executions`, { method: "POST", rawBody: big, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
 
     expect(legacyResponse.status).toBe(413);
@@ -210,11 +210,11 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
 
     const legacyResponse = await legacy(
       makeRequest(`http://localhost/api/agent-tasks/${owner.task.id}/execute`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: other.cookie }),
-      { params: { id: owner.task.id } },
+      { params: Promise.resolve({ id: owner.task.id }) },
     );
     const hardenedResponse = await hardened(
       makeRequest(`http://localhost/api/agent-tasks/${owner.task.id}/executions`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: other.cookie }),
-      { params: { id: owner.task.id } },
+      { params: Promise.resolve({ id: owner.task.id }) },
     );
 
     expect(legacyResponse.status).toBe(404);
@@ -228,7 +228,7 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
 
     const response = await legacy(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/execute`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
     expect(response.status).toBe(200);
 
@@ -251,7 +251,7 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
 
     const legacyResponse = await legacy(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/execute`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
     const legacyBody = await legacyResponse.json();
 
@@ -259,7 +259,7 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
     // recorded execution — proving both routes share one execution boundary.
     const hardenedResponse = await hardened(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/executions`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
     const hardenedBody = (await hardenedResponse.json()) as { executionId: string | null };
 
@@ -278,11 +278,11 @@ describe.skipIf(!hasDb)("HIGH-5 execution route parity (real PostgreSQL)", () =>
 
     const legacyResponse = await legacy(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/execute`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
     const hardenedResponse = await hardened(
       makeRequest(`http://localhost/api/agent-tasks/${task.id}/executions`, { method: "POST", body: { mode: "DRY_RUN" }, cookies: cookie }),
-      { params: { id: task.id } },
+      { params: Promise.resolve({ id: task.id }) },
     );
 
     expect(legacyResponse.status).toBe(200);

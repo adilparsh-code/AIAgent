@@ -21,15 +21,16 @@ function safeId(value: string): string {
  * Infinity), and the flat Phase 5 metrics shape that the existing decision
  * rules consume. Authorization is identical to the series endpoint.
  */
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
     const { searchParams } = new URL(request.url);
     const range = validateMetricRange(searchParams);
     if (!range.ok) {
       return NextResponse.json({ error: range.error }, { status: 400 });
     }
-    const rows = await metricRepository.listForOwner(safeId(params.id), user.id, {
+    const rows = await metricRepository.listForOwner(safeId(id), user.id, {
       from: range.from,
       to: range.to,
     });

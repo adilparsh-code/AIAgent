@@ -8,10 +8,10 @@ import { runLiveProviderTest } from "@/lib/server/live-activation-service";
 
 const MAX_BODY_BYTES = 4_000;
 
-export async function POST(request: Request, context: { params: { id: string } }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = context.params.id;
+    const { id } = await context.params;
     if (typeof id !== "string" || id.length < 1 || id.length > 64) {
       return NextResponse.json({ error: "Invalid integration id" }, { status: 400 });
     }

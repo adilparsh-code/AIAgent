@@ -14,10 +14,11 @@ function safeId(value: string): string {
  * is a 404. Read-only aggregation; nothing is computed here that the pure
  * learning module has not already made deterministic.
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = safeId(params.id);
+    const { id: rawId } = await params;
+    const id = safeId(rawId);
     const owned = await getPrisma().opportunity.findFirst({
       where: { id, ownerId: user.id },
       select: { id: true },

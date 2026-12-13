@@ -25,10 +25,11 @@ function safeId(value: string): string {
  * opportunity); a foreign or missing experiment is the same 404. The recording
  * user is taken from the session — never from the payload.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     // Check ownership before payload validation so foreign resources remain an
     // indistinguishable 404 and cannot be used as a validation oracle.
     const owned = await experimentRepository.getById(id, user.id);
@@ -76,15 +77,16 @@ export async function POST(request: Request, { params }: { params: { id: string 
   }
 }
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
     const { searchParams } = new URL(request.url);
     const range = validateMetricRange(searchParams);
     if (!range.ok) {
       return NextResponse.json({ error: range.error }, { status: 400 });
     }
-    const rows = await metricRepository.listForOwner(safeId(params.id), user.id, {
+    const rows = await metricRepository.listForOwner(safeId(id), user.id, {
       from: range.from,
       to: range.to,
     });

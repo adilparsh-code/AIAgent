@@ -13,10 +13,11 @@ function safeId(value: string): string {
  * research vs experiment evidence split, learning signals, contradictions, and
  * the recent RankingSnapshot history (WHY did this move). Owner-scoped.
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = safeId(params.id);
+    const { id: rawId } = await params;
+    const id = safeId(rawId);
     const opportunity = await getPrisma().opportunity.findFirst({
       where: { id, ownerId: user.id },
       select: {

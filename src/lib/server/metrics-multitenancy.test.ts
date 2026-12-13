@@ -38,6 +38,10 @@ function makeParams(id: string) {
   return { params: { id } };
 }
 
+function makeAsyncParams(id: string) {
+  return { params: Promise.resolve({ id }) };
+}
+
 function extractSessionToken(response: Response): string | null {
   const anyResponse = response as unknown as { headers: Headers & { getSetCookie?: () => string[] } };
   const cookies = typeof anyResponse.headers.getSetCookie === "function"
@@ -155,7 +159,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
           source: "meta-ads",
         },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(day1.status).toBe(201);
     const day1Json = (await day1.json()) as { revenue: number | null; clicks: number | null; recordedBy: string | null; dataClass: string };
@@ -181,7 +185,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
           source: "meta-ads",
         },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(day2.status).toBe(201);
     const day2Json = (await day2.json()) as { conversions: number | null };
@@ -206,7 +210,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
           cookies: userBCookie,
           body: testCase.body,
         }),
-        makeParams(userBExperimentId),
+        makeAsyncParams(userBExperimentId),
       );
       expect(res.status).toBe(400);
     }
@@ -226,21 +230,21 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics`, {
         method: "POST", cookies: userBCookie, body: { ...payload, source: "ga4" },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(first.status).toBe(201);
     const duplicate = await createMetric(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics`, {
         method: "POST", cookies: userBCookie, body: { ...payload, source: "ga4" },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(duplicate.status).toBe(409); // same experiment+period+source
     const otherSource = await createMetric(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics`, {
         method: "POST", cookies: userBCookie, body: { ...payload, source: "stripe" },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(otherSource.status).toBe(201); // a different legitimate source is fine
   });
@@ -251,7 +255,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
 
     const all = await listMetrics(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics`, { cookies: userBCookie }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(all.status).toBe(200);
     const series = (await all.json()) as Array<{ periodStart: string; revenue: number | null }>;
@@ -263,14 +267,14 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
         `http://localhost/api/experiments/${userBExperimentId}/metrics?from=2026-09-02T00:00:00.000Z&to=2026-09-02T23:59:59.000Z`,
         { cookies: userBCookie },
       ),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     const filteredSeries = (await filtered.json()) as unknown[];
     expect(filteredSeries.length).toBe(1); // only day 2 overlaps the window
 
     const summaryRes = await getSummary(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics/summary`, { cookies: userBCookie }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(summaryRes.status).toBe(200);
     const { summary, phase5Metrics } = (await summaryRes.json()) as {
@@ -309,7 +313,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
 
   it("evaluates from the time series with unchanged Phase 5 decision rules", async () => {
     const { GET: evaluatePreview } = await import("@/app/api/experiments/[id]/evaluate/route");
-    const preview = await evaluatePreview(makeRequest(`http://localhost/api/experiments/${userBExperimentId}/evaluate`, { cookies: userBCookie }), makeParams(userBExperimentId));
+    const preview = await evaluatePreview(makeRequest(`http://localhost/api/experiments/${userBExperimentId}/evaluate`, { cookies: userBCookie }), makeAsyncParams(userBExperimentId));
     expect(preview.status).toBe(200);
     const body = (await preview.json()) as {
       metricsSource: string;
@@ -334,26 +338,26 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
         cookies: userACookie,
         body: { periodStart: "2026-09-05T00:00:00.000Z", periodEnd: "2026-09-05T23:59:59.000Z", conversions: 99 },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(createA.status).toBe(404);
 
     // A cannot read B's series or summary.
     const listA = await listMetrics(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics`, { cookies: userACookie }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(listA.status).toBe(404);
     const summaryA = await getSummary(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics/summary`, { cookies: userACookie }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(summaryA.status).toBe(404);
 
     // A cannot evaluate B's experiment.
     const evaluateA = await evaluatePreview(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/evaluate`, { cookies: userACookie }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(evaluateA.status).toBe(404);
 
@@ -364,7 +368,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
     // Unauthenticated access is rejected outright.
     const anon = await listMetrics(
       makeRequest(`http://localhost/api/experiments/${userBExperimentId}/metrics`),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(anon.status).toBe(401);
 
@@ -383,7 +387,7 @@ describe.skipIf(!hasDb)("Phase 6B metric time series (real PostgreSQL)", () => {
           notes: "correction for mis-reported day 4",
         },
       }),
-      makeParams(userBExperimentId),
+      makeAsyncParams(userBExperimentId),
     );
     expect(appendB.status).toBe(201);
     const appended = (await appendB.json()) as { dataClass: string };

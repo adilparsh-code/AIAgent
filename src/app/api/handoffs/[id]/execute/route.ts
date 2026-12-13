@@ -36,10 +36,11 @@ const MAX_ID_LENGTH = 64;
  *   values stay NULL and nothing is ever zero-filled.
  * - Ranking is never changed automatically — Phase 6C reranking stays manual.
  */
-export async function POST(request: Request, context: { params: { id: string } }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = context.params.id?.trim().slice(0, MAX_ID_LENGTH) ?? "";
+    const { id: rawId } = await context.params;
+    const id = rawId?.trim().slice(0, MAX_ID_LENGTH) ?? "";
     if (!id) return NextResponse.json({ error: "Invalid handoff id" }, { status: 400 });
 
     const raw = await request.text().catch(() => "");

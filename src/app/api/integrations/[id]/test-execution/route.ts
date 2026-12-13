@@ -20,10 +20,10 @@ const MAX_ID_LENGTH = 64;
  * reachable from this endpoint at all. Duplicate submissions carrying the same
  * requestId resolve to the same AgentTask and therefore the same execution.
  */
-export async function GET(_request: Request, context: { params: { id: string } }) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     await requireUser();
-    const { id } = context.params;
+    const { id } = await context.params;
     if (typeof id !== "string" || id.length === 0 || id.length > MAX_ID_LENGTH) {
       return NextResponse.json({ error: "Invalid integration id" }, { status: 400 });
     }
@@ -41,10 +41,10 @@ export async function GET(_request: Request, context: { params: { id: string } }
   }
 }
 
-export async function POST(request: Request, context: { params: { id: string } }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const { id } = context.params;
+    const { id } = await context.params;
     if (typeof id !== "string" || id.length === 0 || id.length > MAX_ID_LENGTH) {
       return NextResponse.json({ error: "Invalid integration id" }, { status: 400 });
     }

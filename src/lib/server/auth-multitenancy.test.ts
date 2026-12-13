@@ -65,6 +65,10 @@ function makeParams(id: string) {
   return { params: { id } };
 }
 
+function makeAsyncParams(id: string) {
+  return { params: Promise.resolve({ id }) };
+}
+
 describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQL)", () => {
   const prisma = getPrisma();
   const createdUserIds: string[] = [];
@@ -162,7 +166,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
     expect(handoffNoAuth.status).toBe(401);
 
     const { GET: getExperiment } = await import("@/app/api/experiments/[id]/route");
-    const experimentNoAuth = await getExperiment(makeRequest("http://localhost/api/experiments/x"), makeParams("x"));
+    const experimentNoAuth = await getExperiment(makeRequest("http://localhost/api/experiments/x"), makeAsyncParams("x"));
     expect(experimentNoAuth.status).toBe(401);
 
     const { GET: researchNoAuth } = await import("@/app/api/research/route");
@@ -174,7 +178,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
     const { GET: agentRunsNoAuth } = await import("@/app/api/agents/[id]/runs/route");
     const agent401 = await agentRunsNoAuth(
       makeRequest("http://localhost/api/agents/agent-1/runs"),
-      makeParams("agent-1"),
+      makeAsyncParams("agent-1"),
     );
     expect(agent401.status).toBe(401);
 
@@ -438,7 +442,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
     );
     const getExperimentA = await getExperiment(
       makeRequest(`http://localhost/api/experiments/${experiment.id}`, { cookies: userACookie }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(getExperimentA.status).toBe(404);
 
@@ -448,7 +452,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         cookies: userACookie,
         body: { notes: "User A was here" },
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(patchExperimentA.status).toBe(404);
 
@@ -457,7 +461,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         method: "DELETE",
         cookies: userACookie,
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(deleteExperimentA.status).toBe(404);
     expect(await prisma.experiment.findUnique({ where: { id: experiment.id } })).not.toBeNull();
@@ -471,12 +475,12 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         cookies: userACookie,
         body: {},
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(evaluateA.status).toBe(404);
     const evaluatePreviewA = await evaluatePreview(
       makeRequest(`http://localhost/api/experiments/${experiment.id}/evaluate`, { cookies: userACookie }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     expect(evaluatePreviewA.status).toBe(404);
 
@@ -487,7 +491,7 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
         cookies: userBCookie,
         body: {},
       }),
-      makeParams(experiment.id),
+      makeAsyncParams(experiment.id),
     );
     // No metrics recorded → the honest INSUFFICIENT_DATA decision still
     // completes the lifecycle (Phase 5 semantics), with feedback persisted.
@@ -509,13 +513,13 @@ describe.skipIf(!hasDb)("Phase 6A authentication + multi-tenancy (real PostgreSQ
       const { GET: agentRunsGet } = await import("@/app/api/agents/[id]/runs/route");
       const runsA = await agentRunsGet(
         makeRequest(`http://localhost/api/agents/${agent.id}/runs`, { cookies: userACookie }),
-        makeParams(agent.id),
+        makeAsyncParams(agent.id),
       );
       const runsAJson = (await runsA.json()) as { runs: { task: string }[] };
       expect(runsAJson.runs.every((run) => run.task !== "B's private run")).toBe(true);
       const runsB = await agentRunsGet(
         makeRequest(`http://localhost/api/agents/${agent.id}/runs`, { cookies: userBCookie }),
-        makeParams(agent.id),
+        makeAsyncParams(agent.id),
       );
       const runsBJson = (await runsB.json()) as { runs: { task: string }[] };
       expect(runsBJson.runs.some((run) => run.task === "B's private run")).toBe(true);

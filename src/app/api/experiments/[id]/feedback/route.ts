@@ -17,10 +17,11 @@ function safeId(value: string): string {
  *      recorded time series. Deterministic rules only; the client cannot
  *      supply any score, signal, or outcome. Owner-scoped (404 for foreign).
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     const row = await getPrisma().experiment.findFirst({
       where: { id, opportunity: { ownerId: user.id } },
       select: { feedback: true },
@@ -39,10 +40,11 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   }
 }
 
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     const exists = await getPrisma().experiment.findFirst({
       where: { id, opportunity: { ownerId: user.id } },
       select: { id: true, opportunityId: true, hypothesis: true, decision: true, status: true },

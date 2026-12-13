@@ -11,10 +11,11 @@ import { requireUser } from "@/lib/server/authz";
  * Does not execute Income Lab implementation actions.
  * Phase 6A: owner-scoped — only the run's owner may prepare a handoff.
  */
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     if (!id) {
       return NextResponse.json({ error: "id is required" }, { status: 400 });
     }

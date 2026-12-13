@@ -34,10 +34,11 @@ const MAX_ID_LENGTH = 64;
  * handoff to evaluate; the receiving system applies its own review and
  * execution gates.
  */
-export async function POST(_request: Request, context: { params: { id: string } }) {
+export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = context.params.id?.trim().slice(0, MAX_ID_LENGTH) ?? "";
+    const { id: rawId } = await context.params;
+    const id = rawId?.trim().slice(0, MAX_ID_LENGTH) ?? "";
     if (!id) return NextResponse.json({ error: "Invalid handoff id" }, { status: 400 });
 
     const result = await deliverHandoff(id, user.id);
@@ -57,10 +58,11 @@ export async function POST(_request: Request, context: { params: { id: string } 
   }
 }
 
-export async function GET(_request: Request, context: { params: { id: string } }) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = context.params.id?.trim().slice(0, MAX_ID_LENGTH) ?? "";
+    const { id: rawId } = await context.params;
+    const id = rawId?.trim().slice(0, MAX_ID_LENGTH) ?? "";
     if (!id) return NextResponse.json({ error: "Invalid handoff id" }, { status: 400 });
 
     const audit = await getHandoffDeliveryAudit(id, user.id);

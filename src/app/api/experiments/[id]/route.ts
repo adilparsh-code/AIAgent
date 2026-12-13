@@ -15,10 +15,11 @@ function safeId(value: string): string {
  * experiment is indistinguishable from a missing one (404). Pinned sample
  * experiments remain viewable as public demo data.
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     const row = await experimentRepository.getById(id, user.id);
     if (row) return NextResponse.json(row);
     const sample = SAMPLE_EXPERIMENTS.find((item) => item.id === id);
@@ -29,8 +30,9 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   }
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
     const body: unknown = await request.json().catch(() => null);
     const { ok, errors, data } = validateExperimentPayload(body);
@@ -40,7 +42,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     if (Object.keys(data).length === 0) {
       return NextResponse.json({ error: "No updatable fields provided" }, { status: 400 });
     }
-    const updated = await experimentRepository.updateForOwner(safeId(params.id), user.id, data);
+    const updated = await experimentRepository.updateForOwner(safeId(id), user.id, data);
     if (!updated) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
     return NextResponse.json(updated);
   } catch (error) {
@@ -48,10 +50,11 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
-    const deleted = await experimentRepository.deleteForOwner(safeId(params.id), user.id);
+    const deleted = await experimentRepository.deleteForOwner(safeId(id), user.id);
     if (!deleted) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
     return NextResponse.json({ ok: true });
   } catch (error) {

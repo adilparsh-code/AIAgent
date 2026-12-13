@@ -425,13 +425,13 @@ describe.skipIf(!hasDb)("Phase 9 live execution (real PostgreSQL, stubbed provid
     const { GET: listExecutions } = await import("@/app/api/agent-tasks/[id]/executions/route");
     const responseB = await listExecutions(
       makeRequest(`http://localhost/api/agent-tasks/test_${requestId}/executions`, { cookies: userB.cookie }),
-      makeParams(`test_${requestId}`),
+      { params: Promise.resolve({ id: `test_${requestId}` }) },
     );
     expect(responseB.status).toBe(404);
 
     const responseA = await listExecutions(
       makeRequest(`http://localhost/api/agent-tasks/test_${requestId}/executions`, { cookies: userA.cookie }),
-      makeParams(`test_${requestId}`),
+      { params: Promise.resolve({ id: `test_${requestId}` }) },
     );
     expect(responseA.status).toBe(200);
   });

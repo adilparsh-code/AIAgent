@@ -12,10 +12,11 @@ async function load(id: string, ownerId: string) {
   return getOpportunityValidation(safeId(id), ownerId);
 }
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = safeId(params.id);
+    const { id: rawId } = await params;
+    const id = safeId(rawId);
     const validation = await load(id, user.id);
     if (!validation) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
     return NextResponse.json({ opportunityId: id, validation });
@@ -25,10 +26,11 @@ export async function GET(_request: Request, { params }: { params: { id: string 
 }
 
 /** Re-evaluates persisted state only; it never runs a provider or experiment. */
-export async function POST(_request: Request, { params }: { params: { id: string } }) {
+export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = safeId(params.id);
+    const { id: rawId } = await params;
+    const id = safeId(rawId);
     logger.operationalEvent({
       event: "OPPORTUNITY_VALIDATION_STARTED",
       safeMessage: `Validation check started for opportunity ${id}.`,

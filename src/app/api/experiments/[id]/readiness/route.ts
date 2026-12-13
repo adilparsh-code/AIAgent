@@ -42,14 +42,15 @@ function parseInput(body: unknown): ExperimentReadinessServiceInput {
   };
 }
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
     const raw = await request.text();
     if (raw.length > MAX_BODY) return NextResponse.json({ error: "Request body too large" }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(raw || "{}"); } catch { return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 }); }
-    const result = await getExperimentReadiness(safeId(params.id), user.id, parseInput(body));
+    const result = await getExperimentReadiness(safeId(id), user.id, parseInput(body));
     if (!result) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
     logger.operationalEvent({
       event: "EXPERIMENT_READINESS_CHECKED",
@@ -57,7 +58,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
       severity: result.readiness.ready ? "INFO" : "WARNING",
       dataClass: result.design.ok ? result.design.design.dataClass : "UNKNOWN",
     });
-    return NextResponse.json({ experimentId: safeId(params.id), ...result });
+    return NextResponse.json({ experimentId: safeId(id), ...result });
   } catch (error) {
     return apiError(error, "Failed to check experiment readiness");
   }
