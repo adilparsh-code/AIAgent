@@ -5,10 +5,11 @@ import { requireUser } from "@/lib/server/authz";
 import { SAMPLE_PRODUCTS } from "@/lib/data/catalog";
 import type { Product } from "@/lib/types";
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const row = await productRepository.getById(id, user.id);
     if (row) return NextResponse.json(row);
     const sample = SAMPLE_PRODUCTS.find((item) => item.id === id);
@@ -19,10 +20,11 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   }
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const existing = await productRepository.getById(id, user.id);
     if (!existing) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     const updates = (await request.json()) as Partial<Product>;
@@ -34,10 +36,11 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const deleted = await productRepository.deleteForOwner(id, user.id);
     if (!deleted) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     return NextResponse.json({ ok: true });
