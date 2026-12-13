@@ -39,6 +39,10 @@ function makeParams(id: string) {
   return { params: { id } };
 }
 
+function makeAsyncParams(id: string) {
+  return { params: Promise.resolve({ id }) };
+}
+
 function extractSessionToken(response: Response): string | null {
   const anyResponse = response as unknown as { headers: Headers & { getSetCookie?: () => string[] } };
   const cookies = typeof anyResponse.headers.getSetCookie === "function"
@@ -226,7 +230,7 @@ describe.skipIf(!hasDb)("Phase 6C learning + re-ranking (real PostgreSQL)", () =
 
     // A cannot read B's feedback or ranking.
     expect((await oppFeedback(makeRequest(`http://localhost/api/opportunities/${userBOpp}/feedback`, { cookies: userACookie }), makeParams(userBOpp))).status).toBe(404);
-    expect((await oppRanking(makeRequest(`http://localhost/api/opportunities/${userBOpp}/ranking`, { cookies: userACookie }), makeParams(userBOpp))).status).toBe(404);
+    expect((await oppRanking(makeRequest(`http://localhost/api/opportunities/${userBOpp}/ranking`, { cookies: userACookie }), makeAsyncParams(userBOpp))).status).toBe(404);
     // A cannot trigger a rerank on B's opportunity.
     expect((await oppRerank(makeRequest(`http://localhost/api/opportunities/${userBOpp}/rerank`, { method: "POST", cookies: userACookie, body: {} }), makeParams(userBOpp))).status).toBe(404);
     // A cannot build feedback for B's experiment.
