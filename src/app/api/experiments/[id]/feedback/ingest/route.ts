@@ -9,10 +9,11 @@ function safeId(value: string): string {
 }
 
 /** Inspect the provider boundary without pretending that a provider exists. */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params;
     const user = await requireUser();
-    const boundary = await getFeedbackBoundary(safeId(params.id), user.id);
+    const boundary = await getFeedbackBoundary(safeId(id), user.id);
     if (!boundary) return NextResponse.json({ error: "Experiment not found" }, { status: 404 });
     return NextResponse.json(boundary);
   } catch (error) {
@@ -25,10 +26,11 @@ export async function GET(_request: Request, { params }: { params: { id: string 
  * injected server-side. This endpoint remains a safe, truthful boundary rather
  * than accepting client-supplied provider data or creating fake feedback.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: rawId } = await params;
     const user = await requireUser();
-    const id = safeId(params.id);
+    const id = safeId(rawId);
     const raw = await request.text().catch(() => "");
     if (raw.length > 2_000) return NextResponse.json({ error: "Request body too large" }, { status: 413 });
     const result = await ingestExternalFeedback({ experimentId: id, ownerId: user.id, idempotencyKey: `api:${user.id}:${id}` });
