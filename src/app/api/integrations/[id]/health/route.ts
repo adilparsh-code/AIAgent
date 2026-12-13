@@ -8,10 +8,10 @@ import { runHealthCheck } from "@/lib/integrations/service";
  * result. Never fabricates status: whatever the adapter probe returns is
  * what gets stored and shown.
  */
-export async function POST(_request: Request, context: { params: { id: string } }) {
+export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     await requireUser();
-    const { id } = context.params;
+    const { id } = await context.params;
     if (typeof id !== "string" || id.length === 0 || id.length > 64) {
       return NextResponse.json({ error: "Invalid integration id" }, { status: 400 });
     }
