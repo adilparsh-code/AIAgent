@@ -8,10 +8,10 @@ import { getPrisma, isDbUnavailableError } from "@/lib/db";
  * user sees only their own executions. Rows carry sanitized error/output
  * summaries only — never secrets.
  */
-export async function GET(request: Request, context: { params: { id: string } }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const { id } = context.params;
+    const { id } = await context.params;
     if (typeof id !== "string" || id.length === 0 || id.length > 64) {
       return NextResponse.json({ error: "Invalid integration id" }, { status: 400 });
     }
