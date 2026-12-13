@@ -18,10 +18,10 @@ function safeId(value: string): string {
  * GET  /api/handoffs/:id   → retrieve handoff
  * POST /api/handoffs/:id   → { action: "accept" | "reject" | "createExperiment" }
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const handoff = await getHandoff(safeId(params.id), user.id);
+    const handoff = await getHandoff(safeId(id), user.id);
     if (!handoff) return NextResponse.json({ error: "Handoff not found" }, { status: 404 });
     return NextResponse.json(handoff);
   } catch (error) {
@@ -32,7 +32,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
   }
 }
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
     const raw = await request.text();
@@ -45,7 +45,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
       budget?: unknown;
       startDate?: unknown;
     };
-    const id = safeId(params.id);
+    const { id: rawId } = await params;
+    const id = safeId(rawId);
 
     if (body.action === "accept") {
       const handoff = await decideHandoff(id, "accept", undefined, user.id);
