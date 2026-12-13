@@ -11,10 +11,11 @@ import { getOpportunityReadiness } from "@/lib/server/opportunity-readiness-serv
  * - Owner-scoped: a foreign opportunity is an indistinguishable 404.
  * - Sample opportunities never expose private readiness data (404).
  */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireUser();
-    const id = params.id.trim().slice(0, 64);
+    const { id: rawId } = await params;
+    const id = rawId.trim().slice(0, 64);
     const readiness = await getOpportunityReadiness(id, user.id);
     if (!readiness) return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
     return NextResponse.json({ opportunityId: id, readiness });
