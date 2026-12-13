@@ -15,6 +15,7 @@ on:
       - "src/app/api/discovery/candidates/[id]/handoff/route.ts"
       - "src/app/api/discovery/candidates/[id]/route.ts"
       - "src/app/api/experiments/[id]/closed-loop/route.ts"
+      - "src/app/api/experiments/[id]/evaluate/route.ts"
       - "src/app/api/agents/[id]/route.ts"
       - "src/app/api/agents/[id]/runs/route.ts"
       - "src/lib/server/live-execution.test.ts"
